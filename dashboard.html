@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TheronMC — Dashboard del Bot</title>
+  <style>
+    :root {
+      --bg: #050907;
+      --bg-soft: #0a120e;
+      --card: rgba(12, 22, 17, 0.92);
+      --card-2: rgba(16, 30, 23, 0.95);
+      --border: rgba(34, 197, 94, 0.22);
+      --border-strong: rgba(52, 211, 153, 0.45);
+      --text: #ecfdf5;
+      --muted: #86a395;
+      --neon: #10b981;
+      --neon-bright: #34d399;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --sidebar-w: 270px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 12%, rgba(5, 150, 105, 0.12), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(5, 11, 8, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1.5px solid var(--neon-bright);
+      color: var(--neon-bright);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.3);
+      font-size: 0.92rem;
+    }
+    .brand span em {
+      font-style: normal;
+      color: var(--neon-bright);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 11px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.15s ease;
+    }
+    .icon-btn:hover { border-color: var(--neon-bright); }
+    .icon-btn.primary {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #03130c;
+      border: none;
+      font-weight: 700;
+    }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      min-height: calc(100vh - 63px);
+    }
+    aside {
+      border-right: 1px solid var(--border);
+      background: rgba(7, 15, 11, 0.94);
+      padding: 16px 12px;
+      position: sticky;
+      top: 63px;
+      height: calc(100vh - 63px);
+      overflow-y: auto;
+    }
+    .nav-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 10px 10px 6px;
+    }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-bottom: 3px;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: var(--border);
+      color: var(--neon-bright);
+    }
+
+    main {
+      padding: 20px;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(10, 18, 14, 0.92));
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .hero h1 { margin: 0; font-size: 1.35rem; }
+    .hero p { margin: 5px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+      margin-bottom: 16px;
+    }
+    input, select {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--neon-bright); }
+    .search-input { flex: 1; min-width: 220px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .kpi .k-label { font-size: 0.78rem; color: var(--muted); }
+    .kpi .k-val { font-size: 1.5rem; font-weight: 800; margin-top: 6px; color: var(--neon-bright); }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--neon-bright);
+    }
+    .pill.off { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+
+    section.panel-sec { display: none; }
+    section.panel-sec.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,0.06); text-align: left; }
+    th { color: var(--muted); font-size: 0.78rem; }
+
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+    }
+    .cmd-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .cmd-item code { color: var(--neon-bright); font-weight: 600; font-size: 0.85rem; }
+    .cmd-item small { display: block; color: var(--muted); font-size: 0.78rem; }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 90;
+      background: #06281b;
+      border: 1px solid var(--neon-bright);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      aside {
+        position: fixed;
+        left: -100%;
+        top: 63px;
+        width: var(--sidebar-w);
+        z-index: 50;
+        transition: left 0.2s ease;
+      }
+      aside.open { left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">TM</div>
+      <span>TheronMC <em>Dashboard</em></span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn primary" onclick="loadOverview()">Actualizar</button>
+      <button class="icon-btn" onclick="toggleDrawer()">☰</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="drawer">
+      <div class="nav-label">Navegación</div>
+      <button class="nav-btn active" data-sec="overview" onclick="switchSec('overview', this)">📊 Resumen</button>
+      <button class="nav-btn" data-sec="tops" onclick="switchSec('tops', this)">🏆 Tops Staff</button>
+      <button class="nav-btn" data-sec="commands" onclick="switchSec('commands', this)">⌨️ Comandos</button>
+      <button class="nav-btn" data-sec="config" onclick="switchSec('config', this)">⚙️ API & Acciones</button>
+    </aside>
+
+    <main>
+      <div class="hero">
+        <div>
+          <h1>Panel de Control — TheronMC Network</h1>
+          <p id="statusLine">Modo demo activo • Conecta tu API en "API & Acciones" para leer tus JSON en vivo</p>
+        </div>
+        <span class="pill" id="modePill">● DEMO</span>
+      </div>
+
+      <div class="search-box">
+        <input id="globalSearch" class="search-input" type="text" placeholder="Buscar comandos, IDs de staff o secciones..." oninput="filterCommands()" />
+        <select id="demoToggle" onchange="onModeChange()">
+          <option value="demo">Datos de prueba (Demo)</option>
+          <option value="live">API en vivo (index.js)</option>
+        </select>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="k-label">Minecraft (theronmc.us)</div>
+          <div class="k-val" id="mcPlayers">0/0</div>
+          <div class="pill" id="mcPill">Consultando</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Tickets Abiertos</div>
+          <div class="k-val" id="kpiTickets">0</div>
+          <div class="pill" id="antiraidPill">AntiRaid: OFF</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Sorteos Activos</div>
+          <div class="k-val" id="kpiGiveaways">0</div>
+          <div class="pill" id="pollsPill">0 encuestas</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Warns / Invites</div>
+          <div class="k-val" id="kpiWarnsInvites">0 / 0</div>
+          <div class="pill" id="pingPill">Ping: -</div>
+        </div>
+      </div>
+
+      <!-- RESUMEN -->
+      <section id="sec-overview" class="panel-sec active">
+        <div class="grid-2">
+          <div class="card">
+            <h2>🎫 Top Semanal Tickets</h2>
+            <table><thead><tr><th>#</th><th>Staff ID</th><th>Tickets</th></tr></thead><tbody id="tblTickets"></tbody></table>
+          </div>
+          <div class="card">
+            <h2>🔇 Top Semanal Mutes</h2>
+            <table><thead><tr><th>#</th><th>Staff ID</th><th>Mutes</th></tr></thead><tbody id="tblMutes"></tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>🎉 Últimos Sorteos (giveaways.json)</h2>
+          <table><thead><tr><th>Premio</th><th>Ganadores</th><th>Estado</th></tr></thead><tbody id="tblGiveaways"></tbody></table>
+        </div>
+      </section>
+
+      <!-- TOPS -->
+      <section id="sec-tops" class="panel-sec">
+        <div class="card">
+          <h2>🏆 Ranking Completo de Moderación</h2>
+          <p style="color:var(--muted);font-size:0.9rem">Datos sincronizados desde <code>ticket_stats.json</code> y <code>mutes_stats.json</code>.</p>
+          <div class="grid-2">
+            <div>
+              <h3>Tickets</h3>
+              <table><thead><tr><th>#</th><th>Usuario</th><th>Total</th></tr></thead><tbody id="tblTicketsFull"></tbody></table>
+            </div>
+            <div>
+              <h3>Mutes</h3>
+              <table><thead><tr><th>#</th><th>Usuario</th><th>Total</th></tr></thead><tbody id="tblMutesFull"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMANDOS -->
+      <section id="sec-commands" class="panel-sec">
+        <div class="card">
+          <h2>⌨️ Referencia Rápida de Comandos</h2>
+          <div class="cmd-grid" id="cmdGrid"></div>
+        </div>
+      </section>
+
+      <!-- CONFIG -->
+      <section id="sec-config" class="panel-sec">
+        <div class="grid-2">
+          <div class="card">
+            <h2>🔗 Conexión con tu Bot</h2>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <input id="apiUrl" type="text" placeholder="https://tu-backend.onrender.com" />
+              <input id="apiKey" type="password" placeholder="DASHBOARD_KEY" />
+              <button class="icon-btn primary" onclick="saveAndLoad()">Guardar y conectar</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>🧹 Reiniciar Contadores</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select id="resetTipo">
+                <option value="tickets">Tickets</option>
+                <option value="mutes">Mutes</option>
+              </select>
+              <select id="resetPeriodo">
+                <option value="semanal">Semanal</option>
+                <option value="mensual">Mensual</option>
+              </select>
+              <button class="icon-btn" style="background:rgba(239,68,68,0.2);border-color:#ef4444;color:#fecaca" onclick="resetCounter()">Reiniciar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">Copiado al portapapeles</div>
+
+  <script>
+    const COMMANDS = [
+      ['/panel', 'Panel de tickets de soporte'],
+      ['/estado', 'Estado en vivo de theronmc.us'],
+      ['/sorteo-crear', 'Crear sorteo interactivo'],
+      ['/encuesta-crear', 'Crear encuesta con botones'],
+      ['/warn', 'Advertir a un usuario'],
+      ['/warns', 'Consultar warns de un usuario'],
+      ['/invites', 'Ver invitaciones registradas'],
+      ['/leaderboard', 'Top general semanal o mensual'],
+      ['/postulaciones_staff-abrir', 'Abrir panel Staff'],
+      ['/postulaciones_ssteam-abrir', 'Abrir panel SS Team']
+    ];
+
+    const apiUrlEl = document.getElementById('apiUrl');
+    const apiKeyEl = document.getElementById('apiKey');
+    const modeSelect = document.getElementById('demoToggle');
+
+    apiUrlEl.value = localStorage.getItem('tmc_api_url') || '';
+    apiKeyEl.value = localStorage.getItem('tmc_api_key') || '';
+    modeSelect.value = localStorage.getItem('tmc_mode') || 'demo';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function toggleDrawer() {
+      document.getElementById('drawer').classList.toggle('open');
+    }
+
+    function switchSec(sec, btn) {
+      document.querySelectorAll('section.panel-sec').forEach(s => s.classList.remove('active'));
+      document.getElementById(`sec-${sec}`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('drawer').classList.remove('open');
+    }
+
+    function renderCommands(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const filtered = COMMANDS.filter(([c, d]) => c.toLowerCase().includes(q) || d.toLowerCase().includes(q));
+      document.getElementById('cmdGrid').innerHTML = filtered.map(([cmd, desc]) => `
+        <div class="cmd-item">
+          <div><code>${cmd}</code><small>${desc}</small></div>
+          <button class="icon-btn" onclick="copyCmd('${cmd}')">Copiar</button>
+        </div>
+      `).join('');
+    }
+
+    function copyCmd(cmd) {
+      navigator.clipboard?.writeText(cmd);
+      showToast(`Copiado: ${cmd}`);
+    }
+
+    function filterCommands() {
+      renderCommands(document.getElementById('globalSearch').value);
+    }
+
+    function onModeChange() {
+      localStorage.setItem('tmc_mode', modeSelect.value);
+      loadOverview();
+    }
+
+    function saveAndLoad() {
+      localStorage.setItem('tmc_api_url', apiUrlEl.value.trim().replace(/\/+$/, ''));
+      localStorage.setItem('tmc_api_key', apiKeyEl.value.trim());
+      modeSelect.value = 'live';
+      localStorage.setItem('tmc_mode', 'live');
+      loadOverview();
+    }
+
+    function paintData(data, isLive) {
+      const modePill = document.getElementById('modePill');
+      modePill.textContent = isLive ? '● EN VIVO' : '● DEMO';
+      modePill.className = isLive ? 'pill' : 'pill off';
+
+      document.getElementById('statusLine').textContent =
+        `${data.bot.tag} • ${Number(data.bot.members || 0).toLocaleString()} miembros`;
+
+      document.getElementById('mcPlayers').textContent = `${data.minecraft.players}/${data.minecraft.maxPlayers || '?'}`;
+      const mcPill = document.getElementById('mcPill');
+      mcPill.textContent = data.minecraft.online ? 'ONLINE' : 'OFFLINE';
+      mcPill.className = data.minecraft.online ? 'pill' : 'pill off';
+
+      document.getElementById('kpiTickets').textContent = data.stats.openTickets;
+      document.getElementById('kpiGiveaways').textContent = data.stats.activeGiveaways;
+      document.getElementById('kpiWarnsInvites').textContent = `${data.stats.totalWarns} / ${data.stats.totalInvites}`;
+      document.getElementById('pollsPill').textContent = `${data.stats.activePolls} encuestas`;
+      document.getElementById('pingPill').textContent = `Ping: ${data.bot.ping} ms`;
+
+      const arPill = document.getElementById('antiraidPill');
+      arPill.textContent = data.stats.antiraidActive ? 'AntiRaid: ON' : 'AntiRaid: OFF';
+      arPill.className = data.stats.antiraidActive ? 'pill off' : 'pill';
+
+      const ticketsRows = (data.leaderboards.tickets || []).map((r, i) =>
+        `<tr><td>#${i + 1}</td><td><code>${r.userId}</code></td><td>${r.count}</td></tr>`
+      ).join('') || '<tr><td colspan="3">Sin registros</td></tr>';
+
+      const mutesRows = (data.leaderboards.mutes || []).map((r, i) =>
+        `<tr><td>#${i + 1}</td><td><code>${r.userId}</code></td><td>${r.count}</td></tr>`
+      ).join('') || '<tr><td colspan="3">Sin registros</td></tr>';
+
+      document.getElementById('tblTickets').innerHTML = ticketsRows;
+      document.getElementById('tblTicketsFull').innerHTML = ticketsRows;
+      document.getElementById('tblMutes').innerHTML = mutesRows;
+      document.getElementById('tblMutesFull').innerHTML = mutesRows;
+
+      document.getElementById('tblGiveaways').innerHTML = (data.giveaways || []).map(g =>
+        `<tr><td>${g.prize}</td><td>${g.winnersCount}</td><td>${g.ended ? 'Finalizado' : 'Activo'}</td></tr>`
+      ).join('') || '<tr><td colspan="3">Sin sorteos</td></tr>';
+    }
+
+    async function loadOverview() {
+      const baseUrl = apiUrlEl.value.trim().replace(/\/+$/, '');
+      const key = apiKeyEl.value.trim();
+
+      if (modeSelect.value !== 'live' || !baseUrl) {
+        return paintData({
+          bot: { tag: 'TheronMC Bot', ping: 38, members: 1420 },
+          minecraft: { online: true, players: 44, maxPlayers: 100 },
+          stats: { openTickets: 3, activeGiveaways: 1, activePolls: 2, totalWarns: 15, totalInvites: 490, antiraidActive: false },
+          leaderboards: {
+            tickets: [{ userId: '1261717989279928350', count: 12 }, { userId: '1415415115439673505', count: 8 }],
+            mutes: [{ userId: '1415415115439673505', count: 5 }]
+          },
+          giveaways: [{ prize: 'Rango THERON+', winnersCount: 1, ended: false }]
+        }, false);
+      }
+
+      try {
+        const res = await fetch(`${baseUrl}/api/overview`, { headers: { 'x-dashboard-key': key } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        paintData(await res.json(), true);
+        showToast('Datos actualizados');
+      } catch (e) {
+        showToast('No se pudo conectar con la API');
+      }
+    }
+
+    async function resetCounter() {
+      const baseUrl = apiUrlEl.value.trim().replace(/\/+$/, '');
+      const key = apiKeyEl.value.trim();
+      if (!baseUrl) return showToast('Configura primero la URL de la API');
+      const tipo = document.getElementById('resetTipo').value;
+      const periodo = document.getElementById('resetPeriodo').value;
+      const res = await fetch(`${baseUrl}/api/reset`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-dashboard-key': key },
+        body: JSON.stringify({ tipo, periodo })
+      });
+      if (res.ok) {
+        showToast(`Reiniciado ${tipo} (${periodo})`);
+        loadOverview();
+      } else {
+        showToast('Error al reiniciar');
+      }
+    }
+
+    renderCommands();
+    loadOverview();
+    setInterval(loadOverview, 20000);
+  </script>
+</body>
+</html>
